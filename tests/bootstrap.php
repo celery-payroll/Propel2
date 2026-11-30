@@ -23,3 +23,9 @@ echo sprintf("Tests started in temp %s.\n", sys_get_temp_dir());
 ini_set('precision', '14');
 ini_set('serialize_precision', '14');
 setlocale(LC_ALL, 'en_US.utf8'); //fixed issues with hhvm and iconv
+
+// Celery: this fork anchors all temporal values to America/Curacao (see PropelDateTime and
+// PdoAdapter::formatTemporalValue()). Run the suite in that timezone so upstream tests that
+// compare against date()/time() see the same wall clock as production. Cross-timezone
+// behavior is covered explicitly by the Celery tests, which set their own timezone.
+date_default_timezone_set('America/Curacao');
