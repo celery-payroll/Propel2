@@ -2253,10 +2253,12 @@ class Criteria
         }
 
         if ($stringToTransform) {
-            // Celery: Changed regex from "/[\w\\\]+\.\w+/" to "/[\w\\\+\.]+\w+/" to support
+            // Celery: Changed regex from "/[\w\\\]+\.\w+/" to "/[\w\\\]+(?:\.\w+)+/" to support
             // schema-qualified column references (e.g. "schema.table.column") in expressions.
-            // The original pattern only matched a single dot between word characters.
-            $parsedString .= preg_replace_callback("/[\w\\\+\.]+\w+/", [$this, 'doReplaceNameInExpression'], $stringToTransform);
+            // The original pattern only matched a single dot between word characters. At least one
+            // dot is still required, so bare words (SQL keywords, aliases) and operators like "+"
+            // are never treated as column names.
+            $parsedString .= preg_replace_callback("/[\w\\\]+(?:\.\w+)+/", [$this, 'doReplaceNameInExpression'], $stringToTransform);
         }
 
         $sql = $parsedString;
