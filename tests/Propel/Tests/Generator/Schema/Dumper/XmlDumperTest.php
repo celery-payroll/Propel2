@@ -35,6 +35,8 @@ class XmlDumperTest extends TestCase
      */
     public function testDumpSchema()
     {
+        // Celery: blog-schema.xml expects created_at/updated_at as DATETIME because this fork's
+        // TimestampableBehavior emits DATETIME instead of TIMESTAMP (upstream: TIMESTAMP).
         $schema = include realpath(__DIR__ . '/../../../Resources/blog-schema.php');
 
         $this->assertSame($this->getExpectedXml('blog-schema.xml'), $this->dumper->dumpSchema($schema, true));

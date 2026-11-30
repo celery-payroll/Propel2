@@ -856,8 +856,10 @@ XML;
         $bookClubList->setCreatedAt($date);
 
         $this->assertEquals('2015-01-04', $review->toArray()['ReviewDate'], 'toArray() format colums of type DATE as Y-m-d');
-        $this->assertEquals('16:00:02.000000', $bookstore->toArray()['StoreOpenTime'], 'toArray() format toArray() colums of type TIME as H:i:s.u');
-        $this->assertEquals('2015-01-04 16:00:02.000000', $bookClubList->toArray()['CreatedAt'], 'toArray() format toArray() colums of type TIMESTAMP as Y-m-d H:i:s.u');
+        // Celery: the UTC input ("...Z") is normalized to America/Curacao (UTC-4) on set, so TIME and
+        // TIMESTAMP render 12:00:02 (upstream: 16:00:02).
+        $this->assertEquals('12:00:02.000000', $bookstore->toArray()['StoreOpenTime'], 'toArray() format toArray() colums of type TIME as H:i:s.u');
+        $this->assertEquals('2015-01-04 12:00:02.000000', $bookClubList->toArray()['CreatedAt'], 'toArray() format toArray() colums of type TIMESTAMP as Y-m-d H:i:s.u');
     }
 
     /**

@@ -473,7 +473,8 @@ class ColumnTest extends ModelTestCase
             ['BOOLEAN_EMU', PDO::PARAM_INT],
             ['OBJECT', PDO::PARAM_LOB],
             ['ARRAY', PDO::PARAM_STR],
-            ['ENUM', PDO::PARAM_INT],
+            // Celery: ENUMs are stored as their string values, so they bind as PARAM_STR (upstream: PARAM_INT).
+            ['ENUM', PDO::PARAM_STR],
             ['BU_DATE', PDO::PARAM_STR],
             ['BU_TIMESTAMP', PDO::PARAM_STR],
             [PropelTypes::UUID, PDO::PARAM_STR],
@@ -702,7 +703,8 @@ class ColumnTest extends ModelTestCase
             ['SMALLINT', 'int', true],
             ['TINYINT', 'int', true],
             ['INTEGER', 'int', true],
-            ['BIGINT', 'string', false],
+            // Celery: 64-bit-only environment, BIGINT maps to native int (upstream: 'string', false).
+            ['BIGINT', 'int', true],
             ['FLOAT', 'double', true],
             ['DOUBLE', 'double', true],
             ['NUMERIC', 'string', false],

@@ -208,8 +208,10 @@ class PropelDateTimeTest extends TestCase
         return [
             'Y-m-d' => ['2011-08-10', '2011-08-10 00:00:00'],
             // 1312960848 : Wed, 10 Aug 2011 07:20:48 GMT
-            'unix_timestamp' => ['1312960848', '2011-08-10 07:20:48'],
-            'unix_timestamp_epoch' => ['0', '1970-01-01 00:00:00'],
+            // Celery: timestamps are always rendered in America/Curacao (UTC-4), regardless of the
+            // default timezone the test sets. Upstream expected UTC: 07:20:48 and 1970-01-01 00:00:00.
+            'unix_timestamp' => ['1312960848', '2011-08-10 03:20:48'],
+            'unix_timestamp_epoch' => ['0', '1969-12-31 20:00:00'],
             'Y-m-d H:is' => ['2011-08-10 10:22:15', '2011-08-10 10:22:15'],
             'Ymd' => ['20110810', '2011-08-10 00:00:00'],
             'Ymd2' => ['20110720', '2011-07-20 00:00:00'],
@@ -221,12 +223,12 @@ class PropelDateTimeTest extends TestCase
     public function provideValidNewInstanceValuesGmt1()
     {
         return [
+            // Celery: timestamps are always rendered in America/Curacao (UTC-4), even when the
+            // default timezone is Europe/Paris. Upstream expected 09:20:48 and 12:38:35 (Paris time).
             // "1312960848" : Wed, 10 Aug 2011 07:20:48 GMT
-            // "2011-08-10 09:20:48" : GMT+1 DST (= GMT +2)
-            'unix_timestamp' => ['1312960848', '2011-08-10 09:20:48'],
+            'unix_timestamp' => ['1312960848', '2011-08-10 03:20:48'],
             // "1323517115" : Sat, 10 Dec 2011 11:38:35 GMT
-            // "2011-12-10 12:38:35" : GMT +1
-            'unix_timestamp2' => ['1323517115', '2011-12-10 12:38:35'],
+            'unix_timestamp2' => ['1323517115', '2011-12-10 07:38:35'],
         ];
     }
 
