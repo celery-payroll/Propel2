@@ -8,6 +8,7 @@
 
 namespace Propel\Runtime\Adapter\Pdo;
 
+use DateTimeInterface;
 use DateTimeZone;
 use PDO;
 use PDOException;
@@ -332,7 +333,7 @@ abstract class PdoAdapter
         // Format an existing DateTime in its source timezone — converting to America/Curacao
         // here would shift the wall-clock across a day boundary for callers running in a
         // timezone east of Curacao (e.g. Europe/Amsterdam), producing a date one day earlier.
-        if ($value instanceof \DateTimeInterface) {
+        if ($value instanceof DateTimeInterface) {
             if ($columnType === PropelTypes::DATE || $columnType === PropelTypes::BU_DATE) {
                 return $value->format($this->getDateFormatter());
             }
@@ -341,9 +342,9 @@ abstract class PdoAdapter
             }
         }
 
-        /** @var \Propel\Runtime\Util\PropelDateTime|null $dt */
         // Celery: Hardcode America/Curacao timezone so temporal values in query bindings are
         // interpreted consistently, matching the timezone used in PropelDateTime::newInstance().
+        /** @var \Propel\Runtime\Util\PropelDateTime|null $dt */
         $dt = PropelDateTime::newInstance($value, new DateTimeZone('America/Curacao'));
         if ($dt) {
             switch ($columnType) {

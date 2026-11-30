@@ -9,6 +9,7 @@
 namespace Propel\Runtime\Exception;
 
 use Exception;
+use Throwable;
 
 /**
  * Thrown when a value is too long for the database column it would be written to.
@@ -35,14 +36,14 @@ class ColumnValueTooLongException extends PropelException
         protected string $phpName,
         protected int $maxLength,
         protected int $actualLength,
-        ?\Throwable $previous = null
+        ?Throwable $previous = null
     ) {
         $message = sprintf(
             "The value for '%s.%s' is too long: %d characters given, %d allowed.",
             $tableName,
             $columnName,
             $actualLength,
-            $maxLength
+            $maxLength,
         );
 
         Exception::__construct($message, 0, $previous);

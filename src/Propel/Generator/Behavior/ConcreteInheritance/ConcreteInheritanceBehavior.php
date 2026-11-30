@@ -94,7 +94,7 @@ class ConcreteInheritanceBehavior extends Behavior
             // composite primary keys by collecting all PK columns first, then building one FK
             // with a reference for each part.
             $primaryKey = $parentTable->getPrimaryKey();
-            if (is_array($primaryKey) && count($primaryKey) > 0) {
+            if (count($primaryKey) > 0) {
                 $fk = new ForeignKey();
                 $fk->setForeignTableCommonName($parentTable->getCommonName());
                 $fk->setForeignSchemaName($parentTable->getSchema());

@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * MIT License. This file is part of the Propel package.
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Propel\Generator\Behavior\CeleryEnum;
 
 use Propel\Generator\Model\Behavior;
@@ -15,16 +21,24 @@ use Propel\Generator\Util\PhpParser;
  */
 class CeleryEnumBehavior extends Behavior
 {
-    public function tableMapFilter(&$script)
+    /**
+     * @param string $script
+     *
+     * @return void
+     */
+    public function tableMapFilter(string &$script): void
     {
         $newContent = $this->getNewSetterContent();
 
         $parser = new PhpParser($script, true);
-        $parser->replaceMethod("getValueSets", $newContent);
+        $parser->replaceMethod('getValueSets', $newContent);
 
         $script = $parser->getCode();
     }
 
+    /**
+     * @return string
+     */
     protected function getNewSetterContent(): string
     {
         $strReturn = <<<PHP
@@ -38,7 +52,7 @@ class CeleryEnumBehavior extends Behavior
     {
 
 PHP;
-        $strReturn .= "        return [";
+        $strReturn .= '        return [';
         foreach ($this->getTable()->getColumns() as $col) {
             if ($col->isValueSetType()) {
                 $strReturn .= "
@@ -59,6 +73,11 @@ PHP;
         return $strReturn;
     }
 
+    /**
+     * @param string $value
+     *
+     * @return string
+     */
     protected function getValueSetConstant(string $value): string
     {
         return strtoupper(preg_replace('/[^a-zA-Z0-9_\x7f-\xff]/', '_', $value));

@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * MIT License. This file is part of the Propel package.
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Propel\Generator\Behavior\CeleryDateTime;
 
 use Propel\Generator\Model\Behavior;
@@ -20,7 +26,12 @@ use Propel\Generator\Util\PhpParser;
  */
 class CeleryDateTimeBehavior extends Behavior
 {
-    public function objectFilter(&$script)
+    /**
+     * @param string $script
+     *
+     * @return void
+     */
+    public function objectFilter(string &$script): void
     {
         $table = $this->getTable();
         foreach ($table->getColumns() as $column) {
@@ -40,7 +51,12 @@ class CeleryDateTimeBehavior extends Behavior
         }
     }
 
-    public function getNewGetterContent(Column $column)
+    /**
+     * @param \Propel\Generator\Model\Column $column
+     *
+     * @return string
+     */
+    public function getNewGetterContent(Column $column): string
     {
         $columnName = $column->getName();
         $phpName = $column->getPhpName();
@@ -57,7 +73,7 @@ class CeleryDateTimeBehavior extends Behavior
         } elseif ($isTime) {
             $comment = "Custom Time getter for {$columnName} (no timezone conversion)";
             $timezoneConversion = "\$dt = clone \$this->{$columnName};";
-            $columnNullValue = "null";
+            $columnNullValue = 'null';
             $defaultFormat = "'H:i:s'";
             $errorMsg = 'time';
         } else {
@@ -119,9 +135,10 @@ PHP;
      * temporal data types: DATE, DATETIME, TIME, or TIMESTAMP.
      *
      * @param \Propel\Generator\Model\Column $column The column to check.
+     *
      * @return bool True if the column is temporal, false otherwise.
      */
-    protected function isTemporal(\Propel\Generator\Model\Column $column): bool
+    protected function isTemporal(Column $column): bool
     {
         $type = $column->getType();
 
@@ -133,7 +150,12 @@ PHP;
         );
     }
 
-    public function getNewSetterContent(Column $column)
+    /**
+     * @param \Propel\Generator\Model\Column $column
+     *
+     * @return string
+     */
+    public function getNewSetterContent(Column $column): string
     {
         $clo = $column->getLowercasedName();
         $orNull = $column->isNotNull() ? '' : '|null';
@@ -165,12 +187,10 @@ PHP;
         } else {
             $comment = "Sets the value of [$clo] column to a normalized version of the date/time value specified.";
 
-            /**
-             * Anchor naive strings to the runtime timezone so the Curaçao conversion below shifts the wall-clock
-             * from the runtime timezone to America/Curacao. Without this wrap, strings would be treated as
-             * already-Curacao time. Numeric Unix timestamps bypass this branch inside PropelDateTime::newInstance()
-             * and anchor directly to Curaçao — correct, since timestamps are timezone-agnostic.
-             */
+            // Anchor naive strings to the runtime timezone so the Curaçao conversion below shifts the wall-clock
+            // from the runtime timezone to America/Curacao. Without this wrap, strings would be treated as
+            // already-Curacao time. Numeric Unix timestamps bypass this branch inside PropelDateTime::newInstance()
+            // and anchor directly to Curaçao — correct, since timestamps are timezone-agnostic.
             $dateTimeConversion = <<<'PHP'
 if (!$v instanceof \DateTimeInterface) {
             $v = PropelDateTime::newInstance($v, new \DateTimeZone(date_default_timezone_get()), 'DateTime');
@@ -207,6 +227,11 @@ PHP;
 PHP;
     }
 
+    /**
+     * @param \Propel\Generator\Model\Column $column
+     *
+     * @return string
+     */
     protected function getFormat(Column $column): string
     {
         switch ($column->getType()) {

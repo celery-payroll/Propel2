@@ -237,6 +237,9 @@ class PropelTypes
     // Celery: Changed from 'string' to 'int'. Propel defaults to string for BIGINT to avoid
     // overflow on 32-bit systems, but our environment is 64-bit only, so native int is safe
     // and avoids unnecessary string-to-int conversions throughout the application.
+    /**
+     * @var string
+     */
     public const BIGINT_NATIVE_TYPE = 'int';
 
     /**

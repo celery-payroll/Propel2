@@ -2265,7 +2265,7 @@ class ModelCriteria extends BaseModelCriteria
             // The column name is always the last segment; everything before it is the prefix.
             $arrName = explode('.', $columnName);
             $columnName = array_pop($arrName);
-            $prefix = implode(".", $arrName);
+            $prefix = implode('.', $arrName);
         }
 
         $shortClass = static::getShortName($prefix);

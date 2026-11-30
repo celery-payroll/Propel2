@@ -135,8 +135,11 @@ class PropelDateTime extends DateTime
             // Celery: Clone and normalize to America/Curacao instead of returning the original
             // object. This ensures all DateTimeInterface values entering the ORM are converted
             // to the application's canonical timezone before storage.
+            // DateTime and DateTimeImmutable are the only DateTimeInterface implementations.
+            /** @var \DateTime|\DateTimeImmutable $objDateTime */
             $objDateTime = clone $value;
-            return $objDateTime->setTimezone(new \DateTimeZone("America/Curacao"));
+
+            return $objDateTime->setTimezone(new DateTimeZone('America/Curacao'));
         }
         if ($value === false || $value === null || $value === '') {
             // '' is seen as NULL for temporal objects

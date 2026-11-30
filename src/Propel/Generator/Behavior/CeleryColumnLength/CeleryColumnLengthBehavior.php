@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * MIT License. This file is part of the Propel package.
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace Propel\Generator\Behavior\CeleryColumnLength;
 
 use Propel\Generator\Model\Behavior;
@@ -35,16 +41,21 @@ use Propel\Generator\Model\Column;
  */
 class CeleryColumnLengthBehavior extends Behavior
 {
-    //*** Default parameters value.
+    /**
+     * Default parameters value.
+     *
+     * @var array<string, mixed>
+     */
     protected $parameters = [
-        "validator" => "\\Propel\\Runtime\\Util\\ColumnLengthValidator",
-        "exclude_columns" => null,
+        'validator' => '\\Propel\\Runtime\\Util\\ColumnLengthValidator',
+        'exclude_columns' => null,
     ];
 
     /**
      * Inject the length validation into the generated doSave() method, before the insert/update.
      *
      * @param \Propel\Generator\Builder\Om\AbstractOMBuilder $builder
+     *
      * @return string The PHP code to inject, or an empty string when the table has no sized text columns.
      */
     public function preSave($builder): string
@@ -52,14 +63,14 @@ class CeleryColumnLengthBehavior extends Behavior
         $arrColumns = $this->getValidatableColumns();
 
         if (count($arrColumns) === 0) {
-            return "";
+            return '';
         }
 
         $strTableMap = $builder->getClassNameFromBuilder($builder->getNewTableMapBuilder($this->getTable()));
 
         //*** Emit a fully qualified name: the generated code lives in the model's own namespace,
         //*** where a relative reference would resolve against that namespace instead of the root.
-        $strValidator = "\\" . ltrim((string)$this->getParameter("validator"), "\\");
+        $strValidator = '\\' . ltrim((string)$this->getParameter('validator'), '\\');
         $arrEntries = [];
 
         foreach ($arrColumns as $objColumn) {
@@ -69,7 +80,7 @@ class CeleryColumnLengthBehavior extends Behavior
                 $objColumn->getName(),
                 $objColumn->getPhpName(),
                 (int)$objColumn->getSize(),
-                $objColumn->getLowercasedName()
+                $objColumn->getLowercasedName(),
             );
         }
 
@@ -115,6 +126,7 @@ PHP;
      * Determine whether the given column is a sized, non-LOB text column.
      *
      * @param \Propel\Generator\Model\Column $objColumn The column to check.
+     *
      * @return bool True when the column value should be length checked.
      */
     protected function isValidatable(Column $objColumn): bool
@@ -131,12 +143,12 @@ PHP;
      */
     protected function getExcludedColumnNames(): array
     {
-        $strExcluded = (string)$this->getParameter("exclude_columns");
+        $strExcluded = (string)$this->getParameter('exclude_columns');
 
-        if (trim($strExcluded) === "") {
+        if (trim($strExcluded) === '') {
             return [];
         }
 
-        return array_values(array_filter(array_map("trim", explode(",", $strExcluded))));
+        return array_values(array_filter(array_map('trim', explode(',', $strExcluded))));
     }
 }
